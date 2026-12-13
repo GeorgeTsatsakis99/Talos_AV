@@ -1,0 +1,30 @@
+Talos EPP 1.0.0 - package of 2026-12-05 (static C runtime, Control Flow Guard, System32-only DLL loading)
+
+talos-setup.exe          Single-file installer (carries agent, CLI/engine and console).
+                         The customer copy is client\Talos-EPP-Setup-1.0.0.exe: same bytes.
+talos-agent.msi          Fleet deployment through msiexec.
+talos-gui-bundled.exe    The console with the installer inside, for an offline first-run install.
+
+Customer-facing instructions: client\INSTALL-NOTES.txt (plain language).
+
+For testers:
+1. Quit any running Talos console first (tray icon -> Quit); a running talos-gui.exe cannot be overwritten.
+2. Double-click talos-setup.exe, answer the UAC prompt. The build is NOT code-signed, so SmartScreen
+   shows "Windows protected your PC": More info -> Run anyway.
+3. Installs to C:\Program Files\Talos EPP, registers the TalosAgent auto-start service and starts it.
+Options: /quiet, /dir <path>, /dry-run (verify the payload only), /extract <dir> (portable copy), /uninstall.
+/dir only takes a new or empty folder (or an existing Talos install). It refuses links and junctions,
+Windows, profile, temp and data folders, folders holding files it did not put there, and spellings Windows
+would rewrite. A folder outside Program Files is locked to SYSTEM and Administrators before anything is copied.
+Uninstall also through Settings > Apps. The data folder C:\ProgramData\Talos EPP is kept on uninstall.
+
+What is in the four programs, checked in their PE headers (dumpbin, and tools\release\verify-package.py):
+- no dependency on the Visual C++ runtime or the Universal CRT, so they start on a Windows 10/11 laptop with
+  nothing else installed;
+- ASLR, high-entropy ASLR and DEP;
+- Control Flow Guard with a populated function table (earlier builds had the flag and an empty table, so
+  nothing was enforced);
+- Dependent Load Flag 0x800: DLLs they import are loaded from System32 only, never from the folder the program
+  sits in. Every DLL they import is present in System32.
+
+Verify files against SHA256SUMS.txt (Get-FileHash -Algorithm SHA256). Build record: current\BUILD-INFO.txt.
